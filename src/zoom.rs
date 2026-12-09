@@ -490,7 +490,7 @@ fn par_famille<'a>(f: &[&'a Entree]) -> Vec<Noeud<'a>> {
         return f.iter().map(|e| Noeud::Fichier(e)).collect();
     }
     let mut v: Vec<(Famille, Vec<&Entree>)> = g.into_iter().collect();
-    v.sort_by(|a, b| b.1.len().cmp(&a.1.len()));
+    v.sort_by_key(|b| std::cmp::Reverse(b.1.len()));
     v.into_iter()
         .map(|(fam, es)| Noeud::Groupe {
             nom: fam.nom_affiche(),
