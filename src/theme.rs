@@ -159,7 +159,7 @@ fn visuels_de(p: &Palette) -> egui::Visuals {
     } else {
         v.selection.bg_fill = p.accent.gamma_multiply(0.35);
     }
-    v.selection.stroke = Stroke::new(1.0, p.accent);
+    v.selection.stroke = Stroke::new(1.0_f32, p.accent);
     v.hyperlink_color = p.accent;
     v
 }

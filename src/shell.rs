@@ -232,9 +232,11 @@ mod win {
         let mut px = bits(hbm, l, h)?;
         // L'alpha n'est fiable que s'il est cohérent : un pixel d'alpha nul ne doit pas avoir de couleur.
         // Beaucoup de miniatures (PDF notamment) ont un alpha à zéro alors que l'image est bien là : on les rend opaques.
-        let a_alpha = px.chunks_exact(4).any(|p| p[3] != 0) && !px.chunks_exact(4).any(|p| p[3] == 0 && (p[0] | p[1] | p[2]) != 0);
+        let (pixels, _) = px.as_chunks::<4>();
+        let a_alpha = pixels.iter().any(|p| p[3] != 0) && !pixels.iter().any(|p| p[3] == 0 && (p[0] | p[1] | p[2]) != 0);
         let masque = if a_alpha { None } else { masque.and_then(|m| bits(m, l, h)) };
-        for (i, p) in px.chunks_exact_mut(4).enumerate() {
+        let (pixels, _) = px.as_chunks_mut::<4>();
+        for (i, p) in pixels.iter_mut().enumerate() {
             p.swap(0, 2);
             if a_alpha && premultiplie && p[3] > 0 && p[3] < 255 {
                 let alpha = p[3] as u32;

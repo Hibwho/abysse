@@ -148,6 +148,14 @@ mod tests {
         std::fs::write(&f, "x").unwrap();
         trash::delete(&f).unwrap();
         assert!(!f.exists());
+        // Sans vraie corbeille (serveurs d'intégration continue), le fichier est supprimé pour de bon :
+        // rien à restaurer, le test n'a pas de sens ici.
+        let dans_corbeille = trash::os_limited::list().map(|l| l.iter().any(|it| it.original_parent.join(&it.name) == f)).unwrap_or(false);
+        if !dans_corbeille {
+            eprintln!("corbeille Windows indisponible sur ce système : test de restauration ignoré");
+            let _ = std::fs::remove_dir_all(&base);
+            return;
+        }
         Annulable::Corbeille { chemins: vec![f.clone()] }.defaire().unwrap();
         assert!(f.exists(), "le fichier revient de la corbeille");
         std::fs::remove_dir_all(base).unwrap();

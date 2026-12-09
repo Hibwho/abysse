@@ -330,7 +330,7 @@ impl Zoom {
         let carte = Rect::from_min_size(vue.right_bottom() - vec2(262.0, 177.0), vec2(250.0, 165.0));
         let rep_carte = ui.interact(carte, ui.id().with("mini_carte"), Sense::click_and_drag());
         painter.rect_filled(carte, 6.0, Color32::from_rgba_unmultiplied(8, 10, 13, 235));
-        painter.rect_stroke(carte, 6.0, Stroke::new(1.0, theme::pal().bord));
+        painter.rect_stroke(carte, 6.0, Stroke::new(1.0_f32, theme::pal().bord));
         let dedans = carte.shrink(6.0);
         let s = (dedans.width() as f64 / MONDE[2]).min(dedans.height() as f64 / MONDE[3]);
         let o = dedans.center() - vec2((MONDE[2] * s) as f32 / 2.0, (MONDE[3] * s) as f32 / 2.0);
@@ -366,9 +366,9 @@ impl Zoom {
             let rv = vers_carte(visible);
             let or = theme::pal().accent;
             if rv.width() < 6.0 && rv.height() < 6.0 {
-                pc.circle_stroke(rv.center(), 5.0, Stroke::new(1.5, or));
+                pc.circle_stroke(rv.center(), 5.0, Stroke::new(1.5_f32, or));
             } else {
-                pc.rect_stroke(rv, 1.0, Stroke::new(1.5, or));
+                pc.rect_stroke(rv, 1.0, Stroke::new(1.5_f32, or));
             }
         }
         if rep_carte.clicked() || rep_carte.dragged() {
@@ -490,7 +490,7 @@ fn par_famille<'a>(f: &[&'a Entree]) -> Vec<Noeud<'a>> {
         return f.iter().map(|e| Noeud::Fichier(e)).collect();
     }
     let mut v: Vec<(Famille, Vec<&Entree>)> = g.into_iter().collect();
-    v.sort_by(|a, b| b.1.len().cmp(&a.1.len()));
+    v.sort_by_key(|b| std::cmp::Reverse(b.1.len()));
     v.into_iter()
         .map(|(fam, es)| Noeud::Groupe {
             nom: fam.nom_affiche(),
@@ -604,7 +604,7 @@ impl Peintre<'_> {
                     return;
                 }
                 self.p.rect_filled(r, 3.0, theme::pal().groupe);
-                self.p.rect_stroke(r, 3.0, Stroke::new(1.0, theme::pal().bord));
+                self.p.rect_stroke(r, 3.0, Stroke::new(1.0_f32, theme::pal().bord));
                 self.hits.push(Hit { ecran: r, monde: m, chemin: None, dossier: false, page: None, texte: trf("{nom} · {n} élément(s)", &[("nom", nom), ("n", &enfants.len())]) });
                 let tete_px = (tete(m) * self.cam.k) as f32;
                 if r.width().min(r.height()) >= theme::zoom().seuil_contenu_px {
@@ -623,7 +623,7 @@ impl Peintre<'_> {
         }
         let fond = theme::pal().fonds[prof.min(5)];
         self.p.rect_filled(r, 3.0, if attenue { fond.gamma_multiply(0.6) } else { fond });
-        self.p.rect_stroke(r, 3.0, Stroke::new(1.0, theme::pal().bord));
+        self.p.rect_stroke(r, 3.0, Stroke::new(1.0_f32, theme::pal().bord));
         let mut texte = trf("{chemin} · modifié {date}", &[("chemin", &chemin.display()), ("date", &fsmodel::date_txt(modif))]);
         if r.width().min(r.height()) >= theme::zoom().seuil_contenu_px {
             let cache = self.cache;
@@ -656,7 +656,7 @@ impl Peintre<'_> {
         let couleur = if attenue { theme::pal().texte_pale } else { theme::pal().texte_bande };
         self.libelle(r, (tete(m) * self.cam.k) as f32, nom, modif, couleur, permis);
         if self.selection.as_deref() == Some(chemin) {
-            self.p.rect_stroke(r, 3.0, Stroke::new(2.0, theme::pal().accent));
+            self.p.rect_stroke(r, 3.0, Stroke::new(2.0_f32, theme::pal().accent));
         }
         self.marquer_recherche(chemin, r);
     }
@@ -720,7 +720,7 @@ impl Peintre<'_> {
         let p = self.p.with_clip_rect(r.intersect(self.vue));
         p.rect_filled(r, 4.0, theme::pal().carte);
         if self.selection.as_deref() == Some(e.chemin.as_path()) {
-            self.p.rect_stroke(r.expand(1.0), 4.0, Stroke::new(2.0, theme::pal().accent));
+            self.p.rect_stroke(r.expand(1.0), 4.0, Stroke::new(2.0_f32, theme::pal().accent));
         }
         self.marquer_recherche(&e.chemin, r);
         let bande = (r.height() * 0.03).clamp(2.0, 4.0);
@@ -765,9 +765,9 @@ impl Peintre<'_> {
             return;
         }
         if self.trouves.contains(chemin) {
-            self.p.rect_stroke(r.expand(1.5), 4.0, Stroke::new(3.0, theme::pal().trouve));
+            self.p.rect_stroke(r.expand(1.5), 4.0, Stroke::new(3.0_f32, theme::pal().trouve));
         } else if self.ancetres.contains(chemin) {
-            self.p.rect_stroke(r, 3.0, Stroke::new(1.2, theme::pal().accent));
+            self.p.rect_stroke(r, 3.0, Stroke::new(1.2_f32, theme::pal().accent));
         } else if chemin.parent().is_some_and(|p| self.ancetres.contains(p)) {
             self.p.rect_filled(r, 3.0, theme::pal().voile);
         }
