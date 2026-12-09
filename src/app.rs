@@ -1319,7 +1319,7 @@ fn ui_panneau(
     let idx = c.idx;
     let mut clique = false;
     let bord = if c.actif { theme::pal().accent } else { theme::pal().bord_panneau };
-    egui::Frame::none().stroke(Stroke::new(1.0, bord)).rounding(6.0).inner_margin(6.0).show(ui, |ui| {
+    egui::Frame::none().stroke(Stroke::new(1.0_f32, bord)).rounding(6.0).inner_margin(6.0).show(ui, |ui| {
         ui.set_min_size(ui.available_size());
         // Onglets
         ui.horizontal(|ui| {
